@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9人三组实时抽选系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 登录页面 -->
+        <div class="login-container active" id="loginPage">
+            <div class="login-box">
+                <h1><i class="fas fa-users"></i> 9人三组抽选系统</h1>
+                <p class="subtitle">输入组号和昵称，与朋友们实时同步抽选</p>
+                
+                <div class="form-group">
+                    <label for="groupCodeInput">组号：</label>
+                    <input type="text" id="groupCodeInput" placeholder="例如：ABC123" maxlength="10">
+                    <p class="hint">与朋友输入相同的组号进入同一抽选组</p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="userNameInput">昵称：</label>
+                    <input type="text" id="userNameInput" placeholder="请输入您的昵称" maxlength="10">
+                    <p class="hint">昵称在组内不能重复</p>
+                </div>
+                
+                <button class="btn btn-primary btn-block" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> 进入抽选组
+                </button>
+                
+                <div class="info-box">
+                    <h3><i class="fas fa-info-circle"></i> 使用说明</h3>
+                    <ol>
+                        <li>组织者创建一个组号（如：ABC123）</li>
+                        <li>所有参与者输入相同的组号和各自的昵称</li>
+                        <li>每组最多9人，每人只能抽选一次</li>
+                        <li>系统将随机分配到：<strong>田总、垚总、嘟嘟</strong> 三组</li>
+                        <li>分组结果实时同步给所有组内成员</li>
+                    </ol>
+                    <p class="highlight">提示：请将此页面网址分享给所有参与者</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 主页面（抽选界面） -->
+        <div class="main-container" id="mainPage">
+            <!-- 顶部状态栏 -->
+            <div class="status-bar">
+                <div class="status-item">
+                    <i class="fas fa-hashtag"></i>
+                    <span>组号：<strong id="currentGroupCodeDisplay">-</strong></span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-user"></i>
+                    <span>昵称：<strong id="currentUserNameDisplay">-</strong></span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>状态：<strong id="userStatusDisplay">未登录</strong></span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-users"></i>
+                    <span>人数：<strong id="participantCountDisplay">0/9</strong></span>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <!-- 左侧：参与者列表 -->
+                <div class="participants-section">
+                    <h2><i class="fas fa-user-friends"></i> 参与成员</h2>
+                    <div class="participants-list" id="participantsList">
+                        <div class="loading-placeholder">
+                            <i class="fas fa-spinner fa-spin"></i> 加载中...
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="drawBtn">
+                            <i class="fas fa-random"></i> 随机抽选
+                        </button>
+                        <button class="btn btn-secondary" id="refreshBtn">
+                            <i class="fas fa-redo"></i> 刷新状态
+                        </button>
+                        <button class="btn btn-danger" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i> 退出
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 右侧：分组结果 -->
+                <div class="groups-section">
+                    <h2><i class="fas fa-layer-group"></i> 分组结果</h2>
+                    <div class="groups-container">
+                        <div class="group-card group-tian">
+                            <div class="group-header">
+                                <h3>田总</h3>
+                                <span class="group-count" id="tianCount">0/3</span>
+                            </div>
+                            <div class="group-members" id="tianMembers">
+                                <div class="empty-message">暂无成员</div>
+                            </div>
+                        </div>
+                        
+                        <div class="group-card group-yao">
+                            <div class="group-header">
+                                <h3>垚总</h3>
+                                <span class="group-count" id="yaoCount">0/3</span>
+                            </div>
+                            <div class="group-members" id="yaoMembers">
+                                <div class="empty-message">暂无成员</div>
+                            </div>
+                        </div>
+                        
+                        <div class="group-card group-du">
+                            <div class="group-header">
+                                <h3>嘟嘟</h3>
+                                <span class="group-count" id="duCount">0/3</span>
+                            </div>
+                            <div class="group-members" id="duMembers">
+                                <div class="empty-message">暂无成员</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">抽选进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">0/9 人已抽选</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 抽选历史 -->
+            <div class="history-section">
+                <h3><i class="fas fa-history"></i> 抽选记录</h3>
+                <div class="history-list" id="historyList">
+                    <div class="empty-message">暂无抽选记录</div>
+                </div>
+            </div>
+            
+            <!-- 实时同步提示 -->
+            <div class="sync-notice">
+                <i class="fas fa-sync-alt fa-spin"></i>
+                <span>数据实时同步中...</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 消息提示框 -->
+    <div class="toast" id="toast"></div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
